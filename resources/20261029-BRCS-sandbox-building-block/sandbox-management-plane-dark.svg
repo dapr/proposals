@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 840" width="960" height="840" role="img" aria-labelledby="mp-title mp-desc" font-family="Geist, Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<title id="mp-title">Sandbox management plane (sketch)</title>
+<desc id="mp-desc">A sketch of how Dapr manages sandboxes on Kubernetes. Names and counts are examples. Two app pods, my-agent and my-api, each have an app and a daprd sidecar with a local copy of the placement table. A call such as POST …/sandboxes/py-fast/sb-7f/exec goes from the caller's daprd over one mTLS gRPC hop to the daprd of the host pod that owns the sandbox ID. The call is drawn in orange because it is live. The Dapr control plane has placement, which assigns one host per ID and sends its table to every sidecar, and sentry, which issues mTLS identities. The host deployment sandbox-pool has two pods. In each, daprd hosts one sandbox actor per sandbox ID (sb-7f, sb-a2 and sb-c9 on sandbox-pool-0; sb-1d and sb-e4 on sandbox-pool-1) and talks to the sandbox.microvm driver over gRPC on a Unix socket. The driver, with Acquire, Exec, Release and Reconcile, runs the microVMs: 3 in use and 2 warm on the first pod, 2 in use and 3 warm on the second, restored from a snapshot. The actor type is dapr.internal.&lt;ns&gt;.sandbox-pool.sandbox.py-fast, and only these pods load the sandbox component and get /dev/kvm. The actor state store is needed by the host app to host actors, not by callers. Three parts carry a tag that says phase 1, not built: lease records in the actor state store (where each leased VM runs, who owns it, and when its lease ends), host forwarding between the two host pods, and monitoring (metrics per host and component, a paginated list of sandboxes and a Grafana dashboard, shown in the other sketch). Untagged parts are built in the PoC. An illustrative sketch. Not a screenshot, and not measured results.</desc>
+<style>text { fill: #c6c6cd; font-variant-numeric: tabular-nums; } .mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .b { font-weight: 600; } .m { font-weight: 500; }</style>
+<rect width="960" height="840" rx="8" fill="#0a0a0c"/>
+<rect x="0.5" y="0.5" width="959" height="839" rx="8" fill="none" stroke="#2c2c33"/>
+<defs>
+<marker id="mp-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a1a1aa"/></marker>
+<marker id="mp-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb16a"/></marker>
+</defs>
+<text x="40" y="56" font-size="22" class="b" style="fill:#f4f4f5">Management plane</text>
+<text x="40" y="82" font-size="14" style="fill:#a1a1aa">How Dapr manages sandboxes on Kubernetes. Names and counts are examples.</text>
+<rect x="640" y="36" width="116" height="20" rx="4" fill="#2e2e35"/>
+<text x="648" y="50" font-size="11" class="m" style="fill:#c6c6cd">Phase 1, not built</text>
+<text x="766" y="50" font-size="12" style="fill:#c6c6cd">designed only</text>
+<line x1="640" y1="72" x2="756" y2="72" stroke="#ffb16a" stroke-width="2"/>
+<text x="766" y="76" font-size="12" style="fill:#c6c6cd">a live call</text>
+<text x="40" y="124" font-size="15" class="b" style="fill:#f4f4f5">Your apps</text>
+<text x="124" y="124" font-size="13" style="fill:#a1a1aa">any app in the namespace</text>
+<rect x="40.5" y="136.5" width="289" height="87" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="56" y="156" font-size="12" class="mono" style="fill:#a1a1aa">my-agent pod</text>
+<rect x="56.5" y="168.5" width="99" height="43" rx="6" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="106" y="195" font-size="14" text-anchor="middle" style="fill:#f4f4f5">app</text>
+<line x1="156" y1="190" x2="169" y2="190" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="170.5" y="168.5" width="143" height="43" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="242" y="186" font-size="14" class="b" text-anchor="middle" style="fill:#f4f4f5">daprd</text>
+<text x="242" y="203" font-size="11" text-anchor="middle" style="fill:#a1a1aa">local placement table</text>
+<rect x="350.5" y="136.5" width="289" height="87" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="366" y="156" font-size="12" class="mono" style="fill:#a1a1aa">my-api pod</text>
+<rect x="366.5" y="168.5" width="99" height="43" rx="6" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="416" y="195" font-size="14" text-anchor="middle" style="fill:#f4f4f5">app</text>
+<line x1="466" y1="190" x2="479" y2="190" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="480.5" y="168.5" width="143" height="43" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="552" y="186" font-size="14" class="b" text-anchor="middle" style="fill:#f4f4f5">daprd</text>
+<text x="552" y="203" font-size="11" text-anchor="middle" style="fill:#a1a1aa">local placement table</text>
+<text x="660" y="124" font-size="15" class="b" style="fill:#f4f4f5">Dapr control plane</text>
+<rect x="660.5" y="136.5" width="259" height="87" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="676" y="168" font-size="13" style="fill:#c6c6cd"><tspan class="b" style="fill:#f4f4f5">placement</tspan> · one host per ID</text>
+<text x="676" y="198" font-size="13" style="fill:#c6c6cd"><tspan class="b" style="fill:#f4f4f5">sentry</tspan> · mTLS identities</text>
+<text x="790" y="248" font-size="12" text-anchor="middle" style="fill:#a1a1aa">Placement sends its table</text>
+<text x="790" y="264" font-size="12" text-anchor="middle" style="fill:#a1a1aa">to every sidecar.</text>
+<rect x="40.5" y="292.5" width="599" height="451" rx="8" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<rect x="56.5" y="308.5" width="275" height="339" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="72" y="330" font-size="13" class="mono m" style="fill:#f4f4f5">sandbox-pool-0</text>
+<rect x="72.5" y="340.5" width="243" height="103" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="88" y="362" font-size="14" class="b" style="fill:#f4f4f5">daprd</text>
+<text x="88" y="380" font-size="12" style="fill:#a1a1aa">one sandbox actor per sandbox ID</text>
+<rect x="88.5" y="396.5" width="47" height="27" rx="4" fill="#18181b" stroke="#2c2c33"/>
+<text x="112" y="414" font-size="11" class="mono" text-anchor="middle" style="fill:#f4f4f5">sb-7f</text>
+<rect x="142.5" y="396.5" width="47" height="27" rx="4" fill="#18181b" stroke="#2c2c33"/>
+<text x="166" y="414" font-size="11" class="mono" text-anchor="middle" style="fill:#f4f4f5">sb-a2</text>
+<rect x="196.5" y="396.5" width="47" height="27" rx="4" fill="#18181b" stroke="#2c2c33"/>
+<text x="220" y="414" font-size="11" class="mono" text-anchor="middle" style="fill:#f4f4f5">sb-c9</text>
+<line x1="194" y1="444" x2="194" y2="484" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="204.0" y="454" width="108" height="20" rx="10" fill="#2e2e35"/>
+<text x="258" y="468" font-size="11" class="m" text-anchor="middle" style="fill:#c6c6cd">gRPC, Unix socket</text>
+<rect x="72.5" y="486.5" width="243" height="55" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="88" y="508" font-size="14" class="b" style="fill:#f4f4f5">driver <tspan class="mono m" font-size="12">sandbox.microvm</tspan></text>
+<text x="88" y="528" font-size="12" style="fill:#a1a1aa">Acquire · Exec · Release · Reconcile</text>
+<line x1="194" y1="542" x2="194" y2="558" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="72.5" y="560.5" width="243" height="75" rx="6" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="84" y="580" font-size="12" class="m" style="fill:#c6c6cd">microVMs</text>
+<rect x="84" y="590" width="20" height="20" rx="3" fill="#ffffff"/>
+<rect x="112" y="590" width="20" height="20" rx="3" fill="#ffffff"/>
+<rect x="140" y="590" width="20" height="20" rx="3" fill="#ffffff"/>
+<rect x="180.75" y="590.75" width="18.5" height="18.5" rx="3" fill="none" stroke="#71717a" stroke-width="1.5"/>
+<rect x="208.75" y="590.75" width="18.5" height="18.5" rx="3" fill="none" stroke="#71717a" stroke-width="1.5"/>
+<text x="84" y="628" font-size="11" style="fill:#a1a1aa">3 in use · 2 warm, from a snapshot</text>
+<rect x="348.5" y="308.5" width="275" height="339" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="364" y="330" font-size="13" class="mono m" style="fill:#f4f4f5">sandbox-pool-1</text>
+<rect x="364.5" y="340.5" width="243" height="103" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="380" y="362" font-size="14" class="b" style="fill:#f4f4f5">daprd</text>
+<text x="380" y="380" font-size="12" style="fill:#a1a1aa">one sandbox actor per sandbox ID</text>
+<rect x="444.5" y="396.5" width="47" height="27" rx="4" fill="#18181b" stroke="#2c2c33"/>
+<text x="468" y="414" font-size="11" class="mono" text-anchor="middle" style="fill:#f4f4f5">sb-1d</text>
+<rect x="498.5" y="396.5" width="47" height="27" rx="4" fill="#18181b" stroke="#2c2c33"/>
+<text x="522" y="414" font-size="11" class="mono" text-anchor="middle" style="fill:#f4f4f5">sb-e4</text>
+<line x1="486" y1="444" x2="486" y2="484" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="496.0" y="454" width="108" height="20" rx="10" fill="#2e2e35"/>
+<text x="550" y="468" font-size="11" class="m" text-anchor="middle" style="fill:#c6c6cd">gRPC, Unix socket</text>
+<rect x="364.5" y="486.5" width="243" height="55" rx="6" fill="#1f1f23" stroke="#71717a" stroke-width="1"/>
+<text x="380" y="508" font-size="14" class="b" style="fill:#f4f4f5">driver <tspan class="mono m" font-size="12">sandbox.microvm</tspan></text>
+<text x="380" y="528" font-size="12" style="fill:#a1a1aa">Acquire · Exec · Release · Reconcile</text>
+<line x1="486" y1="542" x2="486" y2="558" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="364.5" y="560.5" width="243" height="75" rx="6" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="376" y="580" font-size="12" class="m" style="fill:#c6c6cd">microVMs</text>
+<rect x="376" y="590" width="20" height="20" rx="3" fill="#ffffff"/>
+<rect x="404" y="590" width="20" height="20" rx="3" fill="#ffffff"/>
+<rect x="444.75" y="590.75" width="18.5" height="18.5" rx="3" fill="none" stroke="#71717a" stroke-width="1.5"/>
+<rect x="472.75" y="590.75" width="18.5" height="18.5" rx="3" fill="none" stroke="#71717a" stroke-width="1.5"/>
+<rect x="500.75" y="590.75" width="18.5" height="18.5" rx="3" fill="none" stroke="#71717a" stroke-width="1.5"/>
+<text x="376" y="628" font-size="11" style="fill:#a1a1aa">2 in use · 3 warm, from a snapshot</text>
+<line x1="240" y1="436" x2="440" y2="436" stroke="#a1a1aa" stroke-width="1.5" marker-start="url(#mp-n)" marker-end="url(#mp-n)"/>
+<rect x="258.5" y="422.5" width="163" height="33" rx="4" fill="#18181b" stroke="#71717a" stroke-width="1"/>
+<text x="340" y="436" font-size="12" class="m" text-anchor="middle" style="fill:#f4f4f5">Host forwarding</text>
+<text x="340" y="450" font-size="10" text-anchor="middle" style="fill:#a1a1aa">Phase 1, not built</text>
+<line x1="202" y1="212" x2="202" y2="338" stroke="#ffb16a" stroke-width="2" marker-end="url(#mp-s)"/>
+<line x1="492" y1="212" x2="492" y2="338" stroke="#ffb16a" stroke-width="2" marker-end="url(#mp-s)"/>
+<text x="347" y="244" font-size="11" class="mono" text-anchor="middle" style="fill:#c6c6cd">POST …/sandboxes/py-fast/sb-7f/exec</text>
+<rect x="219" y="254" width="256" height="22" rx="11" fill="#3d2b1b" stroke="#ffb16a"/>
+<text x="347" y="269" font-size="12" class="m" text-anchor="middle" style="fill:#ffb16a">One mTLS gRPC hop to the owner's sidecar</text>
+<text x="56" y="676" font-size="15" class="b" style="fill:#f4f4f5">Host deployment <tspan class="mono m" font-size="13">sandbox-pool</tspan></text>
+<text x="56" y="698" font-size="12" class="mono" style="fill:#c6c6cd">actor type dapr.internal.&lt;ns&gt;.sandbox-pool.sandbox.py-fast</text>
+<text x="56" y="722" font-size="12" style="fill:#a1a1aa">Only these pods load the sandbox component and get /dev/kvm.</text>
+<line x1="640" y1="368" x2="658" y2="368" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="660.5" y="292.5" width="259" height="195" rx="8" fill="#18181b" stroke="#2c2c33" stroke-width="1"/>
+<text x="676" y="318" font-size="15" class="b" style="fill:#f4f4f5">Actor state store</text>
+<text x="676" y="342" font-size="13" style="fill:#c6c6cd">The host app needs one to host</text>
+<text x="676" y="360" font-size="13" style="fill:#c6c6cd">actors. Callers don't.</text>
+<rect x="676.5" y="376.5" width="227" height="95" rx="6" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="690" y="398" font-size="13" class="b" style="fill:#f4f4f5">Lease records</text>
+<rect x="806" y="384" width="55" height="20" rx="4" fill="#2e2e35"/>
+<text x="814" y="398" font-size="11" class="m" style="fill:#c6c6cd">Phase 1</text>
+<text x="690" y="420" font-size="12" style="fill:#c6c6cd">Where each leased VM runs,</text>
+<text x="690" y="437" font-size="12" style="fill:#c6c6cd">who owns it, and when its</text>
+<text x="690" y="454" font-size="12" style="fill:#c6c6cd">lease ends.</text>
+<line x1="640" y1="616" x2="658" y2="616" stroke="#a1a1aa" stroke-width="1.5" marker-end="url(#mp-n)"/>
+<rect x="660.5" y="508.5" width="259" height="235" rx="8" fill="#1f1f23" stroke="#2c2c33" stroke-width="1"/>
+<text x="676" y="534" font-size="15" class="b" style="fill:#f4f4f5">Monitoring</text>
+<rect x="676" y="546" width="116" height="20" rx="4" fill="#2e2e35"/>
+<text x="684" y="560" font-size="11" class="m" style="fill:#c6c6cd">Phase 1, not built</text>
+<text x="676" y="592" font-size="13" style="fill:#c6c6cd">· Metrics per host and component</text>
+<text x="676" y="614" font-size="13" style="fill:#c6c6cd">· A paginated list of sandboxes</text>
+<text x="676" y="636" font-size="13" style="fill:#c6c6cd">· A Grafana dashboard</text>
+<text x="676" y="680" font-size="12" style="fill:#a1a1aa">The other sketch, in Phase 1:</text>
+<text x="676" y="697" font-size="12" style="fill:#a1a1aa">monitoring, shows this view.</text>
+<line x1="40" y1="764" x2="920" y2="764" stroke="#2c2c33"/>
+<text x="40" y="792" font-size="14" class="b" style="fill:#f4f4f5">Parts tagged "Phase 1" are designed only. Everything else is built in the PoC.</text>
+<text x="40" y="814" font-size="13" style="fill:#a1a1aa">An illustrative sketch. Not a screenshot, and not measured results.</text>
+</svg>
