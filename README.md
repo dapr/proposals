@@ -1,6 +1,6 @@
 # Dapr Proposals
 
-[Dapr](https://github.com/dapr/dapr) is a portable, event-driven runtime that gives developers APIs for building resilient, distributed applications; see the [Dapr documentation](https://docs.dapr.io) to learn more.
+[Dapr](https://github.com/dapr/dapr) is a portable, event-driven runtime that gives developers APIs for building resilient, distributed applications, including durable execution with [Dapr Workflow](https://docs.dapr.io/developing-applications/building-blocks/workflow/workflow-overview/); see the [Dapr documentation](https://docs.dapr.io) to learn more.
 
 ## Introduction
 
@@ -12,12 +12,15 @@ As mentioned above, any significant change that needs design and a conversation 
 
 * New Dapr building blocks
 * New APIs or breaking API changes (especially to a non-alpha component)
+* Changes to how workflows execute durably, such as replay, versioning or recovery after a failure
 
 ## Proposal index
 
 Proposals in the root of this repository, grouped by area. Dates and flags come from each file name (see [Proposal name format](#proposal-name-format)).
 
-### Workflow, actors and scheduler
+### Workflows and durable execution, actors and scheduler
+
+Proposals for [Dapr Workflow](https://docs.dapr.io/developing-applications/building-blocks/workflow/workflow-overview/), the durable execution engine in Dapr, which lets workflows resume where they left off after a crash or restart, and for the actors and scheduler services it runs on.
 
 | Date | Title | Flags | Link |
 |------|-------|-------|------|
@@ -150,6 +153,8 @@ _(This is an incomplete list and should / will be expanded over time)_
 | Building block	| Capabilities that solve common developmental challenges in building distributed applications                                                                |
 | API	| Application Programming Interface - functionality exposed to end-users that can be used to interact with Dapr's building blocks in the application they are building  |
 | Feature |	New or enhanced functionality that is being added to Dapr |
+| Workflow |	Code that orchestrates a sequence of activities, timers and events, and is run by the Dapr Workflow engine |
+| Durable execution |	Running code so that its progress is persisted and it resumes from the last completed step after a crash or restart, rather than starting over |
 
 ### Keywords
 
