@@ -32,6 +32,7 @@ Proposals for [Dapr Workflow](https://docs.dapr.io/developing-applications/build
 | 2025-10-22 | Consolidate Placement into Scheduler, Improve Actors and Workflows Reliability and Performance | S | [20251022-S-placementV2.md](20251022-S-placementV2.md) |
 | 2025-10-28 | Workflow Patching and Versioning | BRS | [20251028-BRS-workflow-versioning.md](20251028-BRS-workflow-versioning.md) |
 | 2026-03-18 | Workflow External Event Timer Tracking | RS | [20260318-RS-workflow-external-event-timer-tracking.md](20260318-RS-workflow-external-event-timer-tracking.md) |
+| 2026-12-15 | Searching and filtering workflow instances | CIRS | [20261215-CIRS-workflow-list-filters.md](20261215-CIRS-workflow-list-filters.md) |
 
 ### Building blocks and APIs
 
